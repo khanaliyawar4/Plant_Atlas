@@ -1,12 +1,18 @@
 cff-version: 1.2.0
 message: "If you use this software or data, please cite it as below."
 title: "Plant Bioengineering Atlas: code and data release"
-version: "1.1.0"
+version: "1.2.0"
 license: MIT
 type: software
 authors:
   - family-names: Yawar
     given-names: Khan A.
+    affiliation: Oak Ridge National Laboratory
+  - family-names: Nguyen
+    given-names: Van C.
+    affiliation: Oak Ridge National Laboratory
+  - family-names: Makhmudov
+    given-names: Akmaljon
     affiliation: Oak Ridge National Laboratory
   - family-names: Martin
     given-names: Stanton

@@ -129,7 +129,7 @@ Install `requirements/analysis.txt` separately to use the retained analyses. The
 
 The atlas builder and annotation caches are not included. Analyses that need them require externally supplied inputs: `PBA_PORTAL_HTML` identifies an existing portal export and `PBA_ATLAS` identifies an external annotation directory. `PBA_INPUTS` identifies the input directory; `PBA_RESULTS`, `PBA_OUTPUTS` and `PBA_FIGURES` select analysis output locations. Existing annotated exports can be placed under `PBA_RESULTS` as expected by the scripts. The release tables alone do not replace every annotation or source input.
 
-Time-split analysis supports a cutoff year and evaluates all available later years. Predictions must be regenerated with the current script before evaluation; outputs from a different script version are rejected.
+Time-split analysis supports a cutoff year and evaluates all available later years. The evaluation step verifies the SHA-256 hashes of the release file and the rankings recorded by the prediction step.
 
 The release record table contains extracted fields and derived annotations. The export script preserves that schema. Source text, decision tables and other external inputs must be supplied for analyses that read them. Analysis results and totals are computed from those inputs when scripts run.
 

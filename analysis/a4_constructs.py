@@ -18,7 +18,7 @@ for r in rel:
         f = toks(tu)
         if len(f) < 2: hp = ht = False; continue
         if is_na(f[0]): hp = False
-        if len(f) < 3 or is_na(f[-1]): ht = False
+        if len(f) < 3 or is_na(f[-1]) or not is_terminator_token(f[-1]): ht = False
     B["complete" if hp and ht else "promoter only" if hp else "terminator only" if ht else "neither/none"] += 1
 res["rule_A_first_last_token"] = dict(A); res["rule_A_complete_by_token_count(1,2,>=3)"] = dict(A2)
 res["rule_B_per_transcription_unit"] = dict(B)

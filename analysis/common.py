@@ -73,3 +73,8 @@ def mod_group(m):
     for lab, rx in _MG:
         if rx.search(m or ""): return lab
     return "Other / unclassified"
+
+# A fusion partner, epitope tag or other non-terminator element in the final slot of a transcription unit is not a terminator.
+NOT_TERMINATOR = re.compile(r"^(?:\d?x?)?(?:[ems]|sm|td|n|c|sup)?(?:GFP\d?|YFP|CFP|RFP|BFP|GUS|GUSPlus|uidA|LUC\d?|LUCIFERASE|NLUC|CLUC|RLUC|FLUC|mCherry|Venus|tdTomato|DsRed\d?|mScarlet|Citrine|Turquoise\d?|HA|FLAG|MYC|cMyc|His|6xHis|GST|MBP|TAP|StrepII|Strep|V5|GR|SRDX|VP16|VP64|NLS|Cas9|dCas9|Cas12a|RNAi|amiRNA|sgRNA|gRNA|hairpin|intron|linker)$", re.I)
+def is_terminator_token(tok):
+    return not NOT_TERMINATOR.match(re.sub(r"[^A-Za-z0-9]", "", tok or ""))

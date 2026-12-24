@@ -17,7 +17,7 @@ def flags_unit(c):
             continue
         if f[0].upper() == "NA":
             hp = False
-        if len(f) < 3 or f[-1].upper() == "NA":
+        if len(f) < 3 or f[-1].upper() == "NA" or not is_terminator_token(f[-1]):
             ht = False
     return hp, ht
 
@@ -53,7 +53,7 @@ axA.xaxis.grid(True, color=GRID, linewidth=0.7, zorder=0); axA.set_axisbelow(Tru
 axA.text(comp + tot * 0.012, 1, f"{comp:,}  ({100 * comp / tot:.1f}%)", va="center", ha="left", fontsize=9, color=LBL)
 axA.text(incomplete + tot * 0.012, 0, f"{incomplete:,}  ({100 * incomplete / tot:.1f}%)", va="center", ha="left", fontsize=9, color=LBL)
 axA.set_xlim(0, tot * 1.18); axA.set_xlabel("Number of records")
-axA.legend(loc="lower right", fontsize=8.3, frameon=False, handlelength=1.2, borderaxespad=0.3, labelspacing=0.3)
+axA.legend(loc="upper right", fontsize=8.3, frameon=False, handlelength=1.2, borderaxespad=0.3, labelspacing=0.3)
 axB = fig.add_subplot(gs[1, 0])
 tot2 = single + multi
 axB.barh(1, single, color=TEAL, edgecolor=TEAL_D, linewidth=0.6, height=0.6, zorder=3)

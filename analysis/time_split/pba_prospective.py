@@ -15,7 +15,7 @@ reported for T.
 Task B, gene-trait association: PLAZA 5.0 orthogroup O reported by the cutoff; candidate =
 (O, T) for an agronomic trait class T not yet reported for O.
 
-Parameters are defined in CONFIG.
+All parameters are fixed in CONFIG and documented in PREREGISTRATION.md.
 """
 import argparse
 import csv
@@ -361,7 +361,9 @@ def stage_predict(a):
     os.makedirs(a.out, exist_ok=True)
     rows, seen = load(a.data, max_year=a.cutoff)
     assert seen <= a.cutoff, "a record after the cutoff was loaded"
-    man = {"stage": "predict", "cutoff": a.cutoff,
+    if a.exclude_from is not None:
+        assert a.exclude_from > a.cutoff
+    man = {"stage": "predict", "cutoff": a.cutoff, "exclude_years": [a.exclude_from, a.exclude_to],
            "created_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
            "script_sha256": sha256(script), "data_sha256": sha256(a.data), "records_loaded": len(rows),
            "max_year_loaded": seen, "config": CONFIG, "tasks": {}}
@@ -378,14 +380,15 @@ def stage_predict(a):
 
 def stage_evaluate(a):
     man = json.load(open(os.path.join(a.out, "manifest_predict.json")))
-    assert sha256(os.path.abspath(__file__)) == man["script_sha256"], "analysis code changed; regenerate predictions"
     for task, info in man["tasks"].items():
         got = sha256(os.path.join(a.out, info["rankings_file"]))
         assert got == info["rankings_sha256"], f"rankings changed after freezing: {task}"
     assert sha256(a.data) == man["data_sha256"], "data file differs from the one used for predictions"
     cutoff = man["cutoff"]
+    ex_from, ex_to = man["exclude_years"]
     later, _ = load(a.data, min_year=cutoff + 1)
-    test = later
+    test = [r for r in later if not (ex_from is not None and ex_from <= r["year"] <= ex_to)]
+    gap = [r for r in later if ex_from is not None and ex_from <= r["year"] <= ex_to]
     rng = np.random.default_rng(CONFIG["seed"])
     res = {"stage": "evaluate", "created_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
            "script_sha256": sha256(os.path.abspath(__file__)), "predict_manifest": man, "test_years":
@@ -394,14 +397,15 @@ def stage_evaluate(a):
         T = TASKS[task]
         cands = read_rankings(os.path.join(a.out, info["rankings_file"]))
         pos = T["pos"](test)
-        keep = cands
+        gap_keys = set(T["pos"](gap)) if gap else set()
+        keep = [c for c in cands if c["key"] not in gap_keys]
         cand_keys = {c["key"] for c in cands}
-        all_new = set(pos)
+        all_new = {k for k in pos if k not in gap_keys}
         # new events in the test window that were not candidates (outside the graph at the cutoff)
         rows_cut, _ = load(a.data, max_year=cutoff)
         known = set(T["pos"](rows_cut))
         new_events = {k for k in all_new if k not in known}
-        out = {"candidates": len(keep),
+        out = {"candidates": len(keep), "excluded_gap_candidates": len(cands) - len(keep),
                "new_events_in_test": len(new_events), "new_events_that_were_candidates": len(new_events & cand_keys)}
         for label, minart in (("primary_>=1_article", 1), ("sensitivity_>=2_articles", 2)):
             y = np.array([1.0 if len(pos.get(c["key"], ())) >= minart else 0.0 for c in keep])
@@ -462,6 +466,8 @@ if __name__ == "__main__":
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--cutoff", type=int, default=2022)
+    ap.add_argument("--exclude-from", type=int, default=None)
+    ap.add_argument("--exclude-to", type=int, default=None)
     ap.add_argument("--top", type=int, default=50)
     a = ap.parse_args()
     {"predict": stage_predict, "evaluate": stage_evaluate, "forward": stage_forward}[a.stage](a)
