@@ -135,4 +135,4 @@ The release record table contains extracted fields and derived annotations. The 
 
 ## License and citation
 
-Code is MIT licensed; see `LICENSE`. Citation metadata is in `CITATION.cff`. Generated scientific results depend on the supplied corpus, model, configuration and any subsequent curation.
+Code is MIT licensed; see `LICENSE`. Citation metadata is in `CITATION.cff`. Release v1.2 is archived at Zenodo: https://doi.org/10.5281/zenodo.25623153 (all versions: https://doi.org/10.5281/zenodo.25623152). Generated scientific results depend on the supplied corpus, model, configuration and any subsequent curation.

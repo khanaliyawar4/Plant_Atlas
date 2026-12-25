@@ -4,6 +4,13 @@ title: "Plant Bioengineering Atlas: code and data release"
 version: "1.2.0"
 license: MIT
 type: software
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25623153
+    description: "Zenodo archive of release v1.2"
+  - type: doi
+    value: 10.5281/zenodo.25623152
+    description: "Zenodo archive, all versions"
 authors:
   - family-names: Yawar
     given-names: Khan A.
